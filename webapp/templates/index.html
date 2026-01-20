@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pool Controller</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Pool Controller</h1>
+            <div class="connection-status" id="connectionStatus">
+                <span class="status-dot disconnected"></span>
+                <span class="status-text">Disconnected</span>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs">
+            <button class="tab active" data-tab="dashboard">Dashboard</button>
+            <button class="tab" data-tab="lights">Lights</button>
+            <button class="tab" data-tab="temperature">Temperature</button>
+            <button class="tab" data-tab="features">Features</button>
+            <button class="tab" data-tab="settings">Settings</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content">
+            <!-- Dashboard Tab (Default View) -->
+            <section class="tab-content active" id="dashboard">
+                <!-- Temperatures Card -->
+                <div class="card" id="tempsCard" style="display: none;">
+                    <h2>Temperatures</h2>
+                    <div class="temps-dashboard">
+                        <div class="temp-section">
+                            <div class="temp-header">
+                                <span class="temp-icon">🌊</span>
+                                <span class="temp-title">Pool</span>
+                            </div>
+                            <div class="temp-main">
+                                <span class="temp-current" id="poolTempCurrent">--</span>
+                                <span class="temp-unit">°F</span>
+                            </div>
+                            <div class="temp-setpoint">
+                                Setpoint: <span id="poolSetpoint">--</span>°F
+                            </div>
+                        </div>
+                        <div class="temp-divider"></div>
+                        <div class="temp-section">
+                            <div class="temp-header">
+                                <span class="temp-icon">🛁</span>
+                                <span class="temp-title">Spa</span>
+                            </div>
+                            <div class="temp-main">
+                                <span class="temp-current" id="spaTempCurrent">--</span>
+                                <span class="temp-unit">°F</span>
+                            </div>
+                            <div class="temp-setpoint">
+                                Setpoint: <span id="spaSetpoint">--</span>°F
+                            </div>
+                            <div class="heater-badge" id="heaterBadge">
+                                <span class="heater-icon">🔥</span>
+                                <span class="heater-text" id="heaterState">Off</span>
+                            </div>
+                        </div>
+                        <div class="temp-divider"></div>
+                        <div class="temp-section">
+                            <div class="temp-header">
+                                <span class="temp-icon">☀️</span>
+                                <span class="temp-title">Air</span>
+                            </div>
+                            <div class="temp-main">
+                                <span class="temp-current" id="airTempCurrent">--</span>
+                                <span class="temp-unit">°F</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lights Card -->
+                <div class="card" id="lightsCard" style="display: none;">
+                    <h2>Lights</h2>
+                    <div class="lights-dashboard">
+                        <div class="light-section">
+                            <div class="light-header">
+                                <span class="light-icon">💡</span>
+                                <span class="light-title">Pool Light</span>
+                            </div>
+                            <div class="light-status" id="poolLightStatus">Off</div>
+                            <div class="light-toggle">
+                                <label class="switch">
+                                    <input type="checkbox" id="poolLightToggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="light-section">
+                            <div class="light-header">
+                                <span class="light-icon">💡</span>
+                                <span class="light-title">Spa Light</span>
+                            </div>
+                            <div class="light-status" id="spaLightStatus">Off</div>
+                            <div class="light-toggle">
+                                <label class="switch">
+                                    <input type="checkbox" id="spaLightToggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="light-color-section">
+                            <div class="light-header">
+                                <span class="light-icon">🎨</span>
+                                <span class="light-title">Current Color</span>
+                            </div>
+                            <div class="current-color" id="currentColor">
+                                <div class="color-preview" id="colorPreview" style="background: #999;"></div>
+                                <span class="color-name" id="colorName">Unknown</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Features Card -->
+                <div class="card" id="featuresCard" style="display: none;">
+                    <h2>Features & Equipment</h2>
+                    <div class="features-dashboard" id="featuresDashboard">
+                        <p class="loading">Loading features...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lights Tab -->
+            <section class="tab-content" id="lights">
+                <div class="card">
+                    <h2>Light Control</h2>
+                    <div class="color-grid" id="colorGrid">
+                        <button class="color-btn" data-color="blue" style="background: #2196F3;">Blue</button>
+                        <button class="color-btn" data-color="green" style="background: #4CAF50;">Green</button>
+                        <button class="color-btn" data-color="red" style="background: #F44336;">Red</button>
+                        <button class="color-btn" data-color="white" style="background: #FFF; color: #333;">White</button>
+                        <button class="color-btn" data-color="purple" style="background: #9C27B0;">Purple</button>
+                        <button class="color-btn" data-color="party" style="background: linear-gradient(45deg, #FF6B6B, #4ECDC4);">Party</button>
+                        <button class="color-btn" data-color="romance" style="background: linear-gradient(45deg, #FF69B4, #FFB6C1);">Romance</button>
+                        <button class="color-btn" data-color="caribbean" style="background: linear-gradient(45deg, #00BCD4, #4DD0E1);">Caribbean</button>
+                        <button class="color-btn" data-color="american" style="background: linear-gradient(45deg, #F44336, #2196F3);">American</button>
+                        <button class="color-btn" data-color="sunset" style="background: linear-gradient(45deg, #FF5722, #FFC107);">Sunset</button>
+                        <button class="color-btn" data-color="royal" style="background: linear-gradient(45deg, #673AB7, #9C27B0);">Royal</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Temperature Tab -->
+            <section class="tab-content" id="temperature">
+                <div class="card">
+                    <h2>Pool Heater</h2>
+                    <div class="heater-control">
+                        <label class="switch">
+                            <input type="checkbox" id="poolHeaterToggle">
+                            <span class="slider"></span>
+                        </label>
+                        <span class="heater-status" id="poolHeaterStatus">Off</span>
+                    </div>
+                    <div class="setpoint-control">
+                        <label for="poolHeaterSetpoint">Pool Setpoint:</label>
+                        <input type="number" id="poolHeaterSetpoint" min="40" max="104" value="77">
+                        <span>°F</span>
+                        <button class="btn btn-small" id="setPoolHeaterBtn">Set</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Spa Heater</h2>
+                    <div class="heater-control">
+                        <label class="switch">
+                            <input type="checkbox" id="spaHeaterToggle">
+                            <span class="slider"></span>
+                        </label>
+                        <span class="heater-status" id="spaHeaterStatus">Off</span>
+                    </div>
+                    <div class="setpoint-control">
+                        <label for="spaHeaterSetpoint">Spa Setpoint:</label>
+                        <input type="number" id="spaHeaterSetpoint" min="40" max="104" value="100">
+                        <span>°F</span>
+                        <button class="btn btn-small" id="setSpaHeaterBtn">Set</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Tab -->
+            <section class="tab-content" id="features">
+                <div class="card">
+                    <h2>All Features</h2>
+                    <div class="features-list" id="fullFeaturesList">
+                        <p class="loading">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Tab -->
+            <section class="tab-content" id="settings">
+                <div class="card">
+                    <h2>Controller Connection</h2>
+                    <div class="connection-form">
+                        <div class="form-group">
+                            <label for="settingsHost">Host IP</label>
+                            <input type="text" id="settingsHost" value="{{ host }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="settingsPort">Port</label>
+                            <input type="number" id="settingsPort" value="{{ port }}">
+                        </div>
+                        <button class="btn btn-primary" id="settingsConnectBtn">Connect</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Discover Controllers</h2>
+                    <button class="btn btn-secondary" id="discoverBtn">Scan Network</button>
+                    <div class="discover-results" id="discoverResults"></div>
+                </div>
+
+                <div class="card">
+                    <h2>Current Status</h2>
+                    <div id="statusInfo">
+                        <p>Not connected</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

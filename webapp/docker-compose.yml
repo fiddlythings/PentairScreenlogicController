@@ -1,0 +1,10 @@
+services:
+  pool-controller:
+    build: .
+    container_name: pentair-pool-controller
+    ports:
+      - "8080:8080"
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
