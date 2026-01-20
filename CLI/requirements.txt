@@ -1,2 +1,2 @@
 # Pentair ScreenLogic Pool Controller CLI Dependencies
-# No external dependencies required - uses only Python standard library
+screenlogicpy
